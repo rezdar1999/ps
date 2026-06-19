@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الإيرادات والمصروفات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 35px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5, #00d2ff);
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s infinite;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .icon-income { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .icon-expense { background: linear-gradient(135deg, #eb3349, #f45c43); }
+        .icon-profit { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .icon-count { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-info .value {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #333;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .value.positive { color: #11998e; }
+        .value.negative { color: #eb3349; }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2rem; }
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            animation: fadeInUp 0.8s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title i {
+            color: #3a7bd5;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            color: #333;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3a7bd5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(58, 123, 213, 0.1);
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .type-btn {
+            padding: 14px;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            background: white;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .type-btn:hover {
+            border-color: #ccc;
+        }
+
+        .type-btn.active-income {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .type-btn.active-expense {
+            background: linear-gradient(135deg, #eb3349, #f45c43);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 5px 15px rgba(235, 51, 73, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cairo', sans-serif;
+            margin-top: 8px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(58, 123, 213, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .table-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 18px;
+            border: 2px solid #e8e8e8;
+            border-radius: 25px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .filter-btn:hover {
+            border-color: #3a7bd5;
+            color: #3a7bd5;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            color: white;
+            border-color: transparent;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transactions-table thead {
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .transactions-table th {
+            padding: 14px 15px;
+            text-align: right;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .transactions-table th:first-child { border-radius: 0 12px 0 0; }
+        .transactions-table th:last-child { border-radius: 12px 0 0 0; }
+
+        .transactions-table td {
+            padding: 13px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        .transactions-table tbody tr {
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease;
+        }
+
+        .transactions-table tbody tr:hover {
+            background: #f8faff;
+        }
+
+        .badge {
+            padding: 5px 14px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-income {
+            background: rgba(17, 153, 142, 0.12);
+            color: #11998e;
+        }
+
+        .badge-expense {
+            background: rgba(235, 51, 73, 0.12);
+            color: #eb3349;
+        }
+
+        .amount-income {
+            color: #11998e;
+            font-weight: 800;
+        }
+
+        .amount-expense {
+            color: #eb3349;
+            font-weight: 800;
+        }
+
+        .delete-btn {
+            background: #fff0f0;
+            color: #eb3349;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover {
+            background: #eb3349;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #bbb;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-section { grid-template-columns: 1fr; }
+        }
+
+        .chart-bars {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 220px;
+            margin-top: 20px;
+            padding: 20px 10px 0;
+            border-bottom: 2px solid #eee;
+        }
+
+        .chart-bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .chart-bar {
+            width: 70px;
+            border-radius: 12px 12px 0 0;
+            transition: height 1s ease;
+            min-height: 5px;
+        }
+
+        .chart-bar.income { background: linear-gradient(180deg, #38ef7d, #11998e); }
+        .chart-bar.expense { background: linear-gradient(180deg, #f45c43, #eb3349); }
+        .chart-bar.profit { background: linear-gradient(180deg, #00d2ff, #3a7bd5); }
+
+        .chart-label {
+            font-weight: 700;
+            color: #555;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .chart-value {
+            font-weight: 800;
+            color: #333;
+            font-size: 0.85rem;
+        }
+
+        .category-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            background: #f8faff;
+            border-radius: 10px;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .category-amount {
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .category-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+
+        .category-bar-fill {
+            height: 6px;
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            padding: 16px 35px;
+            border-radius: 14px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            font-weight: 700;
+            font-size: 1rem;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #eb3349, #f45c43);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1><i class="fas fa-wallet"></i> نظام إدارة المالية</h1>
+            <p>تتبع إيراداتك ومصروفاتك واحسب أرباحك بسهولة</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-income">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>إجمالي الإيرادات</h3>
+                    <div class="value positive" id="totalIncome">0.00 ر.س</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-expense">
+                    <i class="fas fa-arrow-up"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>إجمالي المصروفات</h3>
+                    <div class="value negative" id="totalExpense">0.00 ر.س</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-profit">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>صافي الربح / الخسارة</h3>
+                    <div class="value" id="netProfit">0.00 ر.س</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-count">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>عدد المعاملات</h3>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-plus-circle"></i> إضافة معاملة</h2>
+                <form id="transactionForm">
+
+                    <div class="form-group">
+                        <label>نوع المعاملة</label>
+                        <div class="type-selector">
+                            <button type="button" class="type-btn active-income" id="btnIncome">
+                                <i class="fas fa-arrow-down"></i> إيراد
+                            </button>
+                            <button type="button" class="type-btn" id="btnExpense">
+                                <i class="fas fa-arrow-up"></i> مصروف
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-pen"></i> الوصف</label>
+                        <input type="text" id="description" placeholder="مثال: راتب شهري" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount"><i class="fas fa-coins"></i> المبلغ (ر.س)</label>
+                        <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category"><i class="fas fa-tag"></i> التصنيف</label>
+                        <select id="category" required>
+                            <option value="">اختر التصنيف</option>
+                            <optgroup label="💰 إيرادات">
+                                <option value="راتب">راتب</option>
+                                <option value="مبيعات">مبيعات</option>
+                                <option value="استثمار">استثمار</option>
+                                <option value="خدمات">خدمات</option>
+                                <option value="إيراد آخر">إيراد آخر</option>
+                            </optgroup>
+                            <optgroup label="💸 مصروفات">
+                                <option value="إيجار">إيجار</option>
+                                <option value="رواتب">رواتب الموظفين</option>
+                                <option value="طعام">طعام</option>
+                                <option value="مواصلات">مواصلات</option>
+                                <option value="فواتير">فواتير</option>
+                                <option value="صيانة">صيانة</option>
+                                <option value="تسويق">تسويق</option>
+                                <option value="مصروف آخر">مصروف آخر</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date"><i class="fas fa-calendar"></i> التاريخ</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-save"></i> حفظ المعاملة
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-history"></i> سجل المعاملات</h2>
+
+                <div class="table-filters">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="income">الإيرادات</button>
+                    <button class="filter-btn" data-filter="expense">المصروفات</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>التاريخ</th>
+                                <th>الوصف</th>
+                                <th>التصنيف</th>
+                                <th>النوع</th>
+                                <th>المبلغ</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsBody">
+                            <tr>
+                                <td colspan="7">
+                                    <div class="loading">
+                                        <i class="fas fa-spinner"></i>
+                                        <p>جاري تحميل البيانات...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-chart-bar"></i> نظرة عامة</h2>
+                <div class="chart-bars">
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value" id="chartIncomeVal">0</div>
+                        <div class="chart-bar income" id="chartIncome" style="height:5px;"></div>
+                        <div class="chart-label">الإيرادات</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value" id="chartExpenseVal">0</div>
+                        <div class="chart-bar expense" id="chartExpense" style="height:5px;"></div>
+                        <div class="chart-label">المصروفات</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value" id="chartProfitVal">0</div>
+                        <div class="chart-bar profit" id="chartProfit" style="height:5px;"></div>
+                        <div class="chart-label">الصافي</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-tags"></i> تصنيفات المصروفات</h2>
+                <ul class="category-list" id="categoryList">
+                    <li class="empty-state" style="padding:20px;">
+                        <p>لا توجد بيانات بعد</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>نظام إدارة المالية &copy; 2026 | جميع البيانات محفوظة في قاعدة البيانات</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+
+    <script>
+
+        // ==========================================
+        // 1. المتغيرات الأساسية
+        // ==========================================
+        let transactions = [];
+        let currentType = 'income';
+        let currentFilter = 'all';
+
+        // ⚠️ مهم: غيّر المسار إذا كان اسم المجلد مختلفاً
+        const API_BASE = 'http://localhost/accounting-system/api';
+
+        // ==========================================
+        // 2. جلب العناصر من HTML
+        // ==========================================
+        const form = document.getElementById('transactionForm');
+        const btnIncome = document.getElementById('btnIncome');
+        const btnExpense = document.getElementById('btnExpense');
+        const transactionsBody = document.getElementById('transactionsBody');
+        const toast = document.getElementById('toast');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // ==========================================
+        // 3. تهيئة التاريخ
+        // ==========================================
+        document.getElementById('date').valueAsDate = new Date();
+
+        // ==========================================
+        // 4. أزرار اختيار النوع
+        // ==========================================
+        btnIncome.addEventListener('click', function() {
+            currentType = 'income';
+            btnIncome.classList.add('active-income');
+            btnExpense.classList.remove('active-expense');
+        });
+
+        btnExpense.addEventListener('click', function() {
+            currentType = 'expense';
+            btnExpense.classList.add('active-expense');
+            btnIncome.classList.remove('active-income');
+        });
+
+        // ==========================================
+        // 5. أزرار الفلترة
+        // ==========================================
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                renderTransactions();
+            });
+        });
+
+        // ==========================================
+        // 6. إرسال النموذج إلى PHP
+        // ==========================================
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            var desc = document.getElementById('description').value.trim();
+            var amt = parseFloat(document.getElementById('amount').value);
+            var cat = document.getElementById('category').value;
+            var dt = document.getElementById('date').value;
+
+            if (!desc || !amt || !cat || !dt) {
+                showToast('❌ يرجى ملء جميع الحقول', 'error');
+                return;
+            }
+
+            if (amt <= 0) {
+                showToast('❌ المبلغ يجب أن يكون أكبر من صفر', 'error');
+                return;
+            }
+
+            var transaction = {
+                type: currentType,
+                description: desc,
+                amount: amt,
+                category: cat,
+                date: dt
+            };
+
+            // تعطيل الزر أثناء الإرسال
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+
+            try {
+                var response = await fetch(API_BASE + '/add_transaction.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(transaction)
+                });
+
+                var result = await response.json();
+
+                if (result.success) {
+                    // تحويل المبلغ إلى رقم
+                    result.data.amount = parseFloat(result.data.amount);
+                    
+                    // إضافة في أول القائمة
+                    transactions.unshift(result.data);
+                    
+                    // تحديث الواجهة
+                    updateUI();
+
+                    // إعادة تعيين النموذج
+                    form.reset();
+                    document.getElementById('date').valueAsDate = new Date();
+                    currentType = 'income';
+                    btnIncome.classList.add('active-income');
+                    btnExpense.classList.remove('active-expense');
+
+                    showToast('✅ تم حفظ المعاملة بنجاح');
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ خطأ في الاتصال بالخادم', 'error');
+            } finally {
+                // إعادة تفعيل الزر
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> حفظ المعاملة';
+            }
+        });
+
+        // ==========================================
+        // 7. حذف معاملة عبر PHP
+        // ==========================================
+        async function deleteTransaction(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه المعاملة؟')) {
+                return;
+            }
+
+            try {
+                var response = await fetch(API_BASE + '/delete_transaction.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ id: id })
+                });
+
+                var result = await response.json();
+
+                if (result.success) {
+                    transactions = transactions.filter(function(t) {
+                        return t.id !== id;
+                    });
+                    updateUI();
+                    showToast('🗑️ تم حذف المعاملة');
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ خطأ في الاتصال بالخادم', 'error');
+            }
+        }
+
+        // ==========================================
+        // 8. جلب البيانات من قاعدة البيانات
+        // ==========================================
+        async function loadData() {
+            try {
+                var response = await fetch(API_BASE + '/get_transactions.php');
+                var result = await response.json();
+
+                if (result.success) {
+                    // تحويل المبالغ إلى أرقام
+                    transactions = result.data.map(function(t) {
+                        t.amount = parseFloat(t.amount);
+                        t.id = parseInt(t.id);
+                        return t;
+                    });
+                    updateUI();
+                } else {
+                    showToast('❌ فشل في جلب البيانات: ' + result.message, 'error');
+                    transactionsBody.innerHTML = 
+                        '<tr><td colspan="7"><div class="empty-state">' +
+                        '<i class="fas fa-exclamation-triangle"></i>' +
+                        '<p>فشل في تحميل البيانات</p></div></td></tr>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ خطأ في الاتصال بالخادم', 'error');
+                transactionsBody.innerHTML = 
+                    '<tr><td colspan="7"><div class="empty-state">' +
+                    '<i class="fas fa-exclamation-triangle"></i>' +
+                    '<p>لا يمكن الاتصال بالخادم</p>' +
+                    '<p style="font-size:0.8rem;color:#999;">تأكد من تشغيل XAMPP وفتح الموقع من localhost</p>' +
+                    '</div></td></tr>';
+            }
+        }
+
+        // ==========================================
+        // 9. تحديث كل الواجهة
+        // ==========================================
+        function updateUI() {
+            updateStats();
+            renderTransactions();
+            updateChart();
+            updateCategories();
+        }
+
+        // ==========================================
+        // 10. تحديث بطاقات الإحصائيات
+        // ==========================================
+        function updateStats() {
+            var income = 0;
+            var expense = 0;
+
+            for (var i = 0; i < transactions.length; i++) {
+                if (transactions[i].type === 'income') {
+                    income += transactions[i].amount;
+                } else {
+                    expense += transactions[i].amount;
+                }
+            }
+
+            var profit = income - expense;
+
+            document.getElementById('totalIncome').textContent = formatMoney(income);
+            document.getElementById('totalExpense').textContent = formatMoney(expense);
+            document.getElementById('totalCount').textContent = transactions.length;
+
+            var profitEl = document.getElementById('netProfit');
+            if (profit >= 0) {
+                profitEl.textContent = formatMoney(profit);
+                profitEl.className = 'value positive';
+            } else {
+                profitEl.textContent = '- ' + formatMoney(Math.abs(profit));
+                profitEl.className = 'value negative';
+            }
+        }
+
+        // ==========================================
+        // 11. عرض جدول المعاملات
+        // ==========================================
+        function renderTransactions() {
+            var filtered = transactions;
+            if (currentFilter !== 'all') {
+                filtered = transactions.filter(function(t) {
+                    return t.type === currentFilter;
+                });
+            }
+
+            if (filtered.length === 0) {
+                transactionsBody.innerHTML =
+                    '<tr><td colspan="7">' +
+                    '<div class="empty-state">' +
+                    '<i class="fas fa-inbox"></i>' +
+                    '<p>لا توجد معاملات حتى الآن</p>' +
+                    '</div></td></tr>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < filtered.length; i++) {
+                var t = filtered[i];
+                var typeLabel = t.type === 'income' ? 'إيراد' : 'مصروف';
+                var badgeClass = t.type === 'income' ? 'badge-income' : 'badge-expense';
+                var amountClass = t.type === 'income' ? 'amount-income' : 'amount-expense';
+                var sign = t.type === 'income' ? '+' : '-';
+                var dateFormatted = t.transaction_date ? formatDate(t.transaction_date) : formatDate(t.date);
+
+                html +=
+                    '<tr>' +
+                    '<td>' + (i + 1) + '</td>' +
+                    '<td>' + dateFormatted + '</td>' +
+                    '<td>' + t.description + '</td>' +
+                    '<td>' + t.category + '</td>' +
+                    '<td><span class="badge ' + badgeClass + '">' + typeLabel + '</span></td>' +
+                    '<td class="' + amountClass + '">' + sign + ' ' + formatMoney(t.amount) + '</td>' +
+                    '<td><button class="delete-btn" onclick="deleteTransaction(' + t.id + ')">' +
+                    '<i class="fas fa-trash"></i></button></td>' +
+                    '</tr>';
+            }
+
+            transactionsBody.innerHTML = html;
+        }
+
+        // ==========================================
+        // 12. تحديث الرسم البياني
+        // ==========================================
+        function updateChart() {
+            var income = 0;
+            var expense = 0;
+
+            for (var i = 0; i < transactions.length; i++) {
+                if (transactions[i].type === 'income') {
+                    income += transactions[i].amount;
+                } else {
+                    expense += transactions[i].amount;
+                }
+            }
+
+            var profit = Math.abs(income - expense);
+            var max = Math.max(income, expense, profit, 1);
+
+            document.getElementById('chartIncome').style.height = ((income / max) * 180 + 5) + 'px';
+            document.getElementById('chartExpense').style.height = ((expense / max) * 180 + 5) + 'px';
+            document.getElementById('chartProfit').style.height = ((profit / max) * 180 + 5) + 'px';
+
+            document.getElementById('chartIncomeVal').textContent = formatShort(income);
+            document.getElementById('chartExpenseVal').textContent = formatShort(expense);
+            document.getElementById('chartProfitVal').textContent = formatShort(profit);
+        }
+
+        // ==========================================
+        // 13. تحديث تصنيفات المصروفات
+        // ==========================================
+        function updateCategories() {
+            var expenses = transactions.filter(function(t) {
+                return t.type === 'expense';
+            });
+
+            if (expenses.length === 0) {
+                document.getElementById('categoryList').innerHTML =
+                    '<li class="empty-state" style="padding:20px;"><p>لا توجد مصروفات بعد</p></li>';
+                return;
+            }
+
+            var cats = {};
+            var totalExpense = 0;
+
+            for (var i = 0; i < expenses.length; i++) {
+                var cat = expenses[i].category;
+                if (!cats[cat]) {
+                    cats[cat] = 0;
+                }
+                cats[cat] += expenses[i].amount;
+                totalExpense += expenses[i].amount;
+            }
+
+            var catArray = [];
+            for (var key in cats) {
+                catArray.push({ name: key, amount: cats[key] });
+            }
+            catArray.sort(function(a, b) { return b.amount - a.amount; });
+
+            var colors = ['#eb3349', '#f45c43', '#ff6b6b', '#ee5a24', '#f0932b', '#6ab04c', '#22a6b3', '#7ed6df'];
+            var html = '';
+
+            for (var j = 0; j < catArray.length; j++) {
+                var c = catArray[j];
+                var percent = totalExpense > 0 ? ((c.amount / totalExpense) * 100).toFixed(1) : 0;
+                var color = colors[j % colors.length];
+
+                html +=
+                    '<li class="category-item">' +
+                    '<div style="flex:1;">' +
+                    '<div style="display:flex;justify-content:space-between;">' +
+                    '<span class="category-name">' + c.name + ' (' + percent + '%)</span>' +
+                    '<span class="category-amount" style="color:' + color + ';">' + formatMoney(c.amount) + '</span>' +
+                    '</div>' +
+                    '<div class="category-bar-bg">' +
+                    '<div class="category-bar-fill" style="width:' + percent + '%;background:' + color + ';"></div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</li>';
+            }
+
+            document.getElementById('categoryList').innerHTML = html;
+        }
+
+        // ==========================================
+        // 14. دوال مساعدة
+        // ==========================================
+        function formatMoney(amount) {
+            return amount.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' ر.س';
+        }
+
+        function formatShort(amount) {
+            if (amount >= 1000000) return (amount / 1000000).toFixed(1) + 'M';
+            if (amount >= 1000) return (amount / 1000).toFixed(1) + 'K';
+            return amount.toFixed(0);
+        }
+
+        function formatDate(dateStr) {
+            var d = new Date(dateStr);
+            var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
+                          'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+            return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+        }
+
+        function showToast(message, type) {
+            type = type || 'success';
+            toast.textContent = message;
+            toast.className = 'toast show' + (type === 'error' ? ' error' : '');
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 15. تشغيل أولي - جلب البيانات من قاعدة البيانات
+        // ==========================================
+        loadData();
+
+    </script>
+
+</body>
+</html>
